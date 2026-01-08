@@ -17,6 +17,7 @@ package io.github.richardmz.bplustree;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 public class RandomDeleteTest
 {
@@ -40,57 +41,31 @@ public class RandomDeleteTest
 
         try
         {
-            int amount = 1000000;
+            int amount = 10000000;
 
-            List<Integer> pickupInsertionList = new ArrayList<>(amount);
-
-            for (int i = 1; i <= amount; i ++)
-            {
-                pickupInsertionList.add(i);
-            }
-
-            List<Integer> randomInsertionList = new ArrayList<>(amount);
-
-            logger.info("Generating random insertion list...");
+            logger.info("Generating random insertion array...");
 
             long generateRandomInsertStart = System.currentTimeMillis();
 
-            while (randomInsertionList.size() < amount)
-            {
-                int randomIndex = (int) (pickupInsertionList.size() * Math.random());
-                randomInsertionList.add(pickupInsertionList.remove(randomIndex));
-            }
+            int[] insertionArray = generateUniqueRandom(amount);
 
             long generateRandomInsertEnd = System.currentTimeMillis();
 
-            logger.info(String.format("Generating random insertion list used time: %d ms (%d minutes)", generateRandomInsertEnd - generateRandomInsertStart, (generateRandomInsertEnd - generateRandomInsertStart) / 60000));
+            logger.info(String.format("Generating random insertion array used time: %d ms (%d minutes)", generateRandomInsertEnd - generateRandomInsertStart, (generateRandomInsertEnd - generateRandomInsertStart) / 60000));
 
-            logger.info(String.format("randomInsertionList.size()： %d", randomInsertionList.size()));
+            logger.info(String.format("insertionArray.length： %d", insertionArray.length));
 
-            List<Integer> pickupDeletionList = new ArrayList<>(amount);
-
-            for (int i = 1; i <= amount; i ++)
-            {
-                pickupDeletionList.add(i);
-            }
-
-            List<Integer> randomDeletionList = new ArrayList<>(amount);
+            logger.info("Generating random deletion array...");
 
             long generateRandomDeleteStart = System.currentTimeMillis();
 
-            logger.info("Generating random deletion list...");
-
-            while (randomDeletionList.size() < amount)
-            {
-                int randomIndex = (int) (pickupDeletionList.size() * Math.random());
-                randomDeletionList.add(pickupDeletionList.remove(randomIndex));
-            }
+            int[] deletionArray = generateUniqueRandom(amount);
 
             long generateRandomDeleteEnd = System.currentTimeMillis();
 
-            logger.info(String.format("Generating random deletion list used time: %d ms (%d minutes)", generateRandomDeleteEnd - generateRandomDeleteStart, (generateRandomDeleteEnd - generateRandomDeleteStart) / 60000));
+            logger.info(String.format("Generating random deletion array used time: %d ms (%d minutes)", generateRandomDeleteEnd - generateRandomDeleteStart, (generateRandomDeleteEnd - generateRandomDeleteStart) / 60000));
 
-            logger.info(String.format("randomDeletionList.size()： %d", randomDeletionList.size()));
+            logger.info(String.format("deletionArray.length： %d", deletionArray.length));
 
             logger.info("Inserting...");
 
@@ -98,15 +73,16 @@ public class RandomDeleteTest
 
             for (int i = 0; i < amount; i ++)
             {
-                int num = randomInsertionList.get(i);
-                long insertOneStarTime = System.currentTimeMillis();
+                int num = insertionArray[i];
+//                long insertOneStarTime = System.currentTimeMillis();
                 insert(num, String.valueOf(num));
-                long insertOneEndTime = System.currentTimeMillis();
-//                if (i % (amount / 2 - 2) == 0)
-//                {
+//                long insertOneEndTime = System.currentTimeMillis();
+                if (i % (amount / 2 - 2) == 0)
+                {
+                    bPlusTree.validate();
 //                    logger.info("i: " + i);
 //                    logger.info(String.format("Insert one used time: %d ms", insertOneEndTime - insertOneStarTime));
-//                }
+                }
             }
 
             long insertionEndTime = System.currentTimeMillis();
@@ -119,7 +95,7 @@ public class RandomDeleteTest
 
             for (int i = 0; i < amount; i ++)
             {
-                int num = randomDeletionList.get(i);
+                int num = deletionArray[i];
                 bPlusTree.delete(num);
                 if (i % (amount / 2 - 2) == 0)
                 {
@@ -134,6 +110,101 @@ public class RandomDeleteTest
             bPlusTree.printTree();
 
             logger.info(String.format("Deletion used time: %d ms (%d minutes)", deletionEndTime - deletionStartTime, (deletionEndTime - deletionStartTime) / 60000));
+
+
+
+//            List<Integer> pickupInsertionList = new ArrayList<>(amount);
+//
+//            for (int i = 1; i <= amount; i ++)
+//            {
+//                pickupInsertionList.add(i);
+//            }
+//
+//            List<Integer> randomInsertionList = new ArrayList<>(amount);
+//
+//            logger.info("Generating random insertion list...");
+//
+//            long generateRandomInsertStart = System.currentTimeMillis();
+//
+//            while (randomInsertionList.size() < amount)
+//            {
+//                int randomIndex = (int) (pickupInsertionList.size() * Math.random());
+//                randomInsertionList.add(pickupInsertionList.remove(randomIndex));
+//            }
+//
+//            long generateRandomInsertEnd = System.currentTimeMillis();
+//
+//            logger.info(String.format("Generating random insertion list used time: %d ms (%d minutes)", generateRandomInsertEnd - generateRandomInsertStart, (generateRandomInsertEnd - generateRandomInsertStart) / 60000));
+//
+//            logger.info(String.format("randomInsertionList.size()： %d", randomInsertionList.size()));
+//
+//            List<Integer> pickupDeletionList = new ArrayList<>(amount);
+//
+//            for (int i = 1; i <= amount; i ++)
+//            {
+//                pickupDeletionList.add(i);
+//            }
+//
+//            List<Integer> randomDeletionList = new ArrayList<>(amount);
+//
+//            long generateRandomDeleteStart = System.currentTimeMillis();
+//
+//            logger.info("Generating random deletion list...");
+//
+//            while (randomDeletionList.size() < amount)
+//            {
+//                int randomIndex = (int) (pickupDeletionList.size() * Math.random());
+//                randomDeletionList.add(pickupDeletionList.remove(randomIndex));
+//            }
+//
+//            long generateRandomDeleteEnd = System.currentTimeMillis();
+//
+//            logger.info(String.format("Generating random deletion list used time: %d ms (%d minutes)", generateRandomDeleteEnd - generateRandomDeleteStart, (generateRandomDeleteEnd - generateRandomDeleteStart) / 60000));
+//
+//            logger.info(String.format("randomDeletionList.size()： %d", randomDeletionList.size()));
+//
+//            logger.info("Inserting...");
+//
+//            long insertionStartTime = System.currentTimeMillis();
+//
+//            for (int i = 0; i < amount; i ++)
+//            {
+//                int num = randomInsertionList.get(i);
+//                long insertOneStarTime = System.currentTimeMillis();
+//                insert(num, String.valueOf(num));
+//                long insertOneEndTime = System.currentTimeMillis();
+////                if (i % (amount / 2 - 2) == 0)
+////                {
+////                    logger.info("i: " + i);
+////                    logger.info(String.format("Insert one used time: %d ms", insertOneEndTime - insertOneStarTime));
+////                }
+//            }
+//
+//            long insertionEndTime = System.currentTimeMillis();
+//
+//            logger.info(String.format("Insertion used time: %d ms (%d minutes)", insertionEndTime - insertionStartTime, (insertionEndTime - insertionStartTime) / 60000));
+//
+//            logger.info("Deleting...");
+//
+//            long deletionStartTime = System.currentTimeMillis();
+//
+//            for (int i = 0; i < amount; i ++)
+//            {
+//                int num = randomDeletionList.get(i);
+//                bPlusTree.delete(num);
+//                if (i % (amount / 2 - 2) == 0)
+//                {
+//                    bPlusTree.validate();
+////                    logger.info("i: " + i);
+////                    bPlusTree.printTree();
+//                }
+//            }
+//
+//            long deletionEndTime = System.currentTimeMillis();
+//
+//            bPlusTree.printTree();
+//
+//            logger.info(String.format("Deletion used time: %d ms (%d minutes)", deletionEndTime - deletionStartTime, (deletionEndTime - deletionStartTime) / 60000));
         }
 //        catch (IndexOutOfBoundsException | NullPointerException e)
 //        {
@@ -234,5 +305,29 @@ public class RandomDeleteTest
         {
             e.printStackTrace();
         }
+    }
+
+    private static int[] generateUniqueRandom(int n)
+    {
+        int[] arr = new int[n];
+
+        // 初始化数组
+        for (int i = 0; i < n; i++)
+        {
+            arr[i] = i;
+        }
+
+        Random rnd = new Random();
+        // Fisher-Yates 洗牌算法
+        for (int i = n - 1; i > 0; i--)
+        {
+            int j = rnd.nextInt(i + 1);
+            // 交换 arr[i] 和 arr[j]
+            int temp = arr[i];
+            arr[i] = arr[j];
+            arr[j] = temp;
+        }
+
+        return arr;
     }
 }
