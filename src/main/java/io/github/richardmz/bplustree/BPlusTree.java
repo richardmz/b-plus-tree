@@ -27,7 +27,7 @@ public class BPlusTree<K extends Comparable<? super K>, V>
     private final int minKeyArraySize;
 
     private final LeafNode<K, V> firstLeaf;
-    private Node<K> root;
+    Node<K> root;
 
     public BPlusTree(int degree) throws DegreeTooSmallException
     {
@@ -293,6 +293,8 @@ public class BPlusTree<K extends Comparable<? super K>, V>
                     internalNode.keys.remove(keyPos + 1);
                     internalNode.children.set(childPos, right);
                     internalNode.children.remove(childPos + 1);
+                    // remember to update the pointer
+                    ((LeafNode<K, V>) getLeftSibling(internalNode, childPos)).next = (LeafNode<K, V>) right;
                 }
                 else
                 {
@@ -565,7 +567,7 @@ public class BPlusTree<K extends Comparable<? super K>, V>
         }
     }
 
-    public boolean validate(Node<K> node)
+    private boolean validate(Node<K> node)
     {
         if (node == null)
         {
