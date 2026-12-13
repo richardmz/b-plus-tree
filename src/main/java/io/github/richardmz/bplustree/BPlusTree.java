@@ -1,12 +1,12 @@
 /**
  * Copyright 2025 Chen Li
- *
+ * <p>
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
+ * <p>
+ * http://www.apache.org/licenses/LICENSE-2.0
+ * <p>
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -229,9 +229,9 @@ public class BPlusTree<K extends Comparable<? super K>, V>
         return result;
     }
 
-    private void rangeQueryInLeaf(LeafNode<K,V> leaf, K lowerKey, K upperKey, List<V> result)
+    private void rangeQueryInLeaf(LeafNode<K, V> leaf, K lowerKey, K upperKey, List<V> result)
     {
-        for (int pos = 0; pos < leaf.keys.size(); pos ++)
+        for (int pos = 0; pos < leaf.keys.size(); pos++)
         {
             K key = leaf.keys.get(pos);
             if (key.compareTo(lowerKey) >= 0 && key.compareTo(upperKey) <= 0)
@@ -285,7 +285,7 @@ public class BPlusTree<K extends Comparable<? super K>, V>
                 Node<K> child = internalNode.children.get(childPos);
                 delete(child, key);
                 // update the key with successor
-                if (child.isLeaf() && child.keys.size() == 0 && hasRightSibling(internalNode, childPos))
+                if (child.isLeaf() && child.keys.isEmpty() && hasRightSibling(internalNode, childPos))
                 {
 //                    logger.info("child.getMinKey() == null, deleting: " + key);
                     Node<K> right = getRightSibling(internalNode, childPos);
@@ -356,7 +356,7 @@ public class BPlusTree<K extends Comparable<? super K>, V>
             Node<K> left = mergeWithLeft(parent, child, keyPos, childPos);
             parent.keys.remove(keyPos);
             parent.children.remove(childPos);
-            if (parent == root && parent.keys.size() == 0)
+            if (parent == root && parent.keys.isEmpty())
             {
                 root = left;
             }
@@ -366,7 +366,7 @@ public class BPlusTree<K extends Comparable<? super K>, V>
             mergeWithRight(parent, child, keyPos, childPos);
             parent.keys.remove(keyPos);
             parent.children.remove(childPos + 1);
-            if (parent == root && parent.keys.size() == 0)
+            if (parent == root && parent.keys.isEmpty())
             {
                 root = child;
             }
@@ -385,20 +385,20 @@ public class BPlusTree<K extends Comparable<? super K>, V>
         {
             LeafNode<K, V> childLeaf = (LeafNode<K, V>) child;
             LeafNode<K, V> leftLeaf = (LeafNode<K, V>) left;
-            childLeaf.keys.add(0, leftLeaf.keys.get(left.keys.size() - 1));
-            leftLeaf.keys.remove(leftLeaf.keys.size() - 1);
-            childLeaf.values.add(0, leftLeaf.values.get(leftLeaf.values.size() - 1));
-            leftLeaf.values.remove(leftLeaf.values.size() - 1);
+            childLeaf.keys.addFirst(leftLeaf.keys.get(left.keys.size() - 1));
+            leftLeaf.keys.removeLast();
+            childLeaf.values.addFirst(leftLeaf.values.getLast());
+            leftLeaf.values.removeLast();
         }
         else // child is internal
         {
             InternalNode<K> childInternal = (InternalNode<K>) child;
             InternalNode<K> leftInternal = (InternalNode<K>) left;
-            childInternal.keys.add(0, parent.keys.get(keyPos));
+            childInternal.keys.addFirst(parent.keys.get(keyPos));
             parent.keys.set(keyPos, leftInternal.keys.get(left.keys.size() - 1));
-            leftInternal.keys.remove(leftInternal.keys.size() - 1);
-            childInternal.children.add(0, leftInternal.children.get(leftInternal.children.size() - 1));
-            leftInternal.children.remove(leftInternal.children.size() - 1);
+            leftInternal.keys.removeLast();
+            childInternal.children.addFirst(leftInternal.children.getLast());
+            leftInternal.children.removeLast();
         }
     }
 
@@ -411,9 +411,9 @@ public class BPlusTree<K extends Comparable<? super K>, V>
         {
             LeafNode<K, V> childLeaf = (LeafNode<K, V>) child;
             LeafNode<K, V> rightLeaf = (LeafNode<K, V>) right;
-            K borrowed = rightLeaf.keys.get(0);
+            K borrowed = rightLeaf.keys.getFirst();
             childLeaf.keys.add(borrowed);
-            rightLeaf.keys.remove(0);
+            rightLeaf.keys.removeFirst();
             int compareResult = borrowed.compareTo(parent.keys.get(keyPos));
             // first child borrow key from second child
             if (compareResult == 0)
@@ -426,14 +426,14 @@ public class BPlusTree<K extends Comparable<? super K>, V>
                 // update the next key
                 parent.keys.set(keyPos + 1, rightLeaf.getMinKey());
             }
-            childLeaf.values.add(rightLeaf.values.get(0));
-            rightLeaf.values.remove(0);
+            childLeaf.values.add(rightLeaf.values.getFirst());
+            rightLeaf.values.removeFirst();
         }
         else // child is internal
         {
             InternalNode<K> childInternal = (InternalNode<K>) child;
             InternalNode<K> rightInternal = (InternalNode<K>) right;
-            K borrowed = rightInternal.keys.get(0);
+            K borrowed = rightInternal.keys.getFirst();
             if (parent.keys.size() == 1)
             {
                 childInternal.keys.add(parent.keys.get(keyPos));
@@ -457,9 +457,9 @@ public class BPlusTree<K extends Comparable<? super K>, V>
                     parent.keys.set(keyPos, borrowed);
                 }
             }
-            rightInternal.keys.remove(0);
-            childInternal.children.add(rightInternal.children.get(0));
-            rightInternal.children.remove(0);
+            rightInternal.keys.removeFirst();
+            childInternal.children.add(rightInternal.children.getFirst());
+            rightInternal.children.removeFirst();
         }
     }
 
@@ -546,186 +546,541 @@ public class BPlusTree<K extends Comparable<? super K>, V>
 
     // Validation ======================================================================================================
 
+    /**
+     * 完整的B+树结构校验入口。
+     * 校验内容：
+     * 1. 递归节点结构（容量、键序、父子键范围）
+     * 2. 所有叶子在同一深度（平衡性）
+     * 3. 叶子链表完整性（从 firstLeaf 可达所有叶子，且内部有序）
+     * 4. firstLeaf 确实是树中最左侧的叶子
+     */
     public boolean validate()
     {
         logger.info("Validating ...");
-        if (validate(root))
+        if (root == null)
         {
-            if (validateLeafs())
-            {
-                logger.info("Validation passed");
-                return true;
-            }
-            else
-            {
-                return false;
-            }
+            logger.info("Validation failed: root is null");
+            return false;
         }
-        else
+
+        // 1. 递归校验节点结构
+        if (!validate(root))
         {
             return false;
         }
+
+        // 2. 校验所有叶子深度一致 + 3. 校验叶子链表
+        if (!validateLeafDepthAndList())
+        {
+            return false;
+        }
+
+        // 4. 校验 firstLeaf 指向最左叶子
+        if (!validateFirstLeaf())
+        {
+            return false;
+        }
+
+        logger.info("Validation passed");
+        return true;
     }
 
-    private boolean validate(Node<K> node)
+    /**
+     * 递归校验单个节点及其子树。
+     */
+    public boolean validate(Node<K> node)
     {
         if (node == null)
         {
             logger.info("Validation failed: null pointer found");
             return false;
         }
+
+        if (node.isLeaf())
+        {
+            return validateLeafNode((LeafNode<K, V>) node);
+        }
         else
         {
-            if (node.isLeaf())
-            {
-//                logger.info("node " + node.keys + " is leaf");
-                LeafNode<K, V> leaf = (LeafNode<K, V>) node;
-                if (leaf.keys.size() != leaf.values.size())
-                {
-                    logger.info("Validation failed: leaf.keys.size() != leaf.values.size()");
-                    return false;
-                }
-                else
-                {
-                    if (leaf.keys.size() >= degree)
-                    {
-                        logger.info("Validation failed: leaf.keys.size() >= degree");
-                        return false;
-                    }
-                    else if (leaf != root && leaf.keys.size() < Math.ceil((double) degree / 2) - 1)
-                    {
-                        logger.info("Validation failed: leaf.keys.size() < Math.ceil((double) degree / 2) - 1");
-                        return false;
-                    }
-                    else
-                    {
-                        return validateKeysOrder(leaf);
-                    }
-                }
-            }
-            else
-            {
-//                logger.info("node " + node.keys + " is internal");
-                InternalNode<K> internal = (InternalNode<K>) node;
-                if (internal.keys.size() + 1 != internal.children.size())
-                {
-                    logger.info("Validation failed: internal.keys.size() + 1 != internal.children.size()");
-                    return false;
-                }
-                else
-                {
-                    if (internal.keys.size() >= degree)
-                    {
-                        logger.info("Validation failed: internal.keys.size() >= degree");
-                        return false;
-                    }
-                    else if (internal != root && (internal.keys.size() < Math.ceil((double) degree / 2) - 1))
-                    {
-                        logger.info("Validation failed: internal.keys.size() < Math.ceil((double) degree / 2) - 1");
-                        logger.info("Detail: " + internal.keys);
-                        return false;
-                    }
-                    else
-                    {
-                        if (validateKeysOrder(internal))
-                        {
-                            return validateChildren(internal);
-                        }
-                        else
-                        {
-                            return false;
-                        }
-                    }
-                }
-            }
+            return validateInternalNode((InternalNode<K>) node);
         }
     }
 
+    private boolean validateLeafNode(LeafNode<K, V> leaf)
+    {
+        // 键值数量必须一致
+        if (leaf.keys.size() != leaf.values.size())
+        {
+            logger.info("Validation failed: leaf.keys.size() != leaf.values.size()");
+            return false;
+        }
+
+        // 容量上限
+        if (leaf.keys.size() >= degree)
+        {
+            logger.info("Validation failed: leaf.keys.size() >= degree");
+            return false;
+        }
+
+        // 下界校验：非根叶子必须满足最小键数
+        if (leaf != root && leaf.keys.size() < minKeyArraySize)
+        {
+            logger.info("Validation failed: leaf.keys.size() < minKeyArraySize");
+            return false;
+        }
+
+        // 根叶子允许为空，但如果有键，也必须满足键序
+        return validateKeysOrder(leaf);
+    }
+
+    private boolean validateInternalNode(InternalNode<K> internal)
+    {
+        // keys.size() + 1 == children.size() 是内部节点的基本结构
+        if (internal.keys.size() + 1 != internal.children.size())
+        {
+            logger.info("Validation failed: internal.keys.size() + 1 != internal.children.size()");
+            return false;
+        }
+
+        // 容量上限
+        if (internal.keys.size() >= degree)
+        {
+            logger.info("Validation failed: internal.keys.size() >= degree");
+            return false;
+        }
+
+        // 根内部节点的特殊下界：至少要有 2 个孩子（即至少 1 个键）
+        if (internal == root && internal.children.size() < 2)
+        {
+            logger.info("Validation failed: root internal node has fewer than 2 children");
+            return false;
+        }
+
+        // 非根内部节点的下界
+        if (internal != root && internal.keys.size() < minKeyArraySize)
+        {
+            logger.info("Validation failed: internal.keys.size() < minKeyArraySize, detail: " + internal.keys);
+            return false;
+        }
+
+        // 键序
+        if (!validateKeysOrder(internal))
+        {
+            return false;
+        }
+
+        // 父子键范围
+        return validateChildren(internal);
+    }
+
+    /**
+     * 校验内部节点的每个孩子的最小键是否在正确的分隔区间内。
+     * 对于第 i 个孩子（0-based）：
+     * - 非最右孩子：child.minKey < internal.keys[i]
+     * - 最右孩子：child.minKey >= internal.keys[last]
+     */
     private boolean validateChildren(InternalNode<K> internal)
     {
-        for (int i = 0; i < internal.children.size(); i ++)
+        List<Node<K>> children = internal.children;
+        List<K> keys = internal.keys;
+
+        // 如果 keys 为空（仅可能出现在根内部节点且只有1个孩子的情况，但这种情况已被上方拦截），
+        // 这里做防御性处理，避免越界。
+        if (keys.isEmpty())
         {
-            Node<K> child = internal.children.get(i);
-            if (i == internal.children.size() - 1)
+            // 只有一个孩子且无分隔键——这在上方已被判定为非法根节点，但为安全起见仍返回 false。
+            logger.info("Validation failed: internal node has no separator keys");
+            return false;
+        }
+
+        for (int i = 0; i < children.size(); i++)
+        {
+            Node<K> child = children.get(i);
+            if (child == null)
             {
-                if (child.getMinKey().compareTo(internal.keys.get(i - 1)) < 0)
+                logger.info("Validation failed: null child at index " + i);
+                return false;
+            }
+
+            K childMinKey = child.getMinKey();
+            if (childMinKey == null)
+            {
+                // 空子树（理论上不应出现，防御性检查）
+                logger.info("Validation failed: child.getMinKey() is null at index " + i);
+                return false;
+            }
+
+            if (i == children.size() - 1)
+            {
+                // 最右孩子：minKey >= 最后一个分隔键
+                if (childMinKey.compareTo(keys.getLast()) < 0)
                 {
-                    logger.info("Validation failed: child.getMinKey().compareTo(internal.keys.get(i - 1)) < 0");
+                    logger.info("Validation failed: rightmost child's minKey < last separator key");
                     return false;
-                }
-                else
-                {
-                    if (!validate(child))
-                    {
-                        return validate(child);
-                    }
-                    else
-                    {
-                        // continue
-                    }
                 }
             }
             else
             {
-                if (child.getMinKey().compareTo(internal.keys.get(i)) >= 0)
+                // 非最右孩子：minKey < 对应的分隔键
+                if (childMinKey.compareTo(keys.get(i)) >= 0)
                 {
-                    logger.info("Validation failed: child.getMinKey().compareTo(internal.keys.get(i)) >= 0");
+                    logger.info("Validation failed: child[" + i + "].minKey >= separator key[" + i + "]");
                     return false;
                 }
-                else
-                {
-                    if (!validate(child))
-                    {
-                        return false;
-                    }
-                    else
-                    {
-                        // continue
-                    }
-                }
             }
-        }
-        return true;
-    }
 
-    private boolean validateKeysOrder(Node<K> node)
-    {
-        for (int i = 0; i < node.keys.size() - 1; i ++)
-        {
-            if (node != root && node.keys.get(i).compareTo(node.keys.get(i + 1)) >= 0)
+            if (!validate(child))
             {
-                logger.info("Validation failed: node.keys.get(i).compareTo(node.keys.get(i + 1)) >= 0");
                 return false;
             }
         }
         return true;
     }
 
-
-    private boolean validateLeafs()
+    /**
+     * 校验节点内部键的严格递增顺序。
+     */
+    private boolean validateKeysOrder(Node<K> node)
     {
-        LeafNode<K, V> leaf = firstLeaf;
-        List<K> keys = null;
-        while (leaf != null)
+        for (int i = 0; i < node.keys.size() - 1; i++)
         {
-            if (keys != null)
+            if (node.keys.get(i).compareTo(node.keys.get(i + 1)) >= 0)
             {
-                K leftKey = keys.get(keys.size() - 1);
-                K rightKey = leaf.keys.get(leaf.keys.size() - 1);
-                if (leftKey.compareTo(rightKey) >= 0)
-                {
-                    return false;
-                }
+                logger.info("Validation failed: keys not strictly increasing at index " + i + ", keys: " + node.keys);
+                return false;
             }
-            keys = leaf.keys;
-            leaf = leaf.next;
         }
         return true;
     }
 
+    /**
+     * 校验所有叶子在同一深度，并校验叶子链表的完整性和有序性。
+     * 返回 true 表示平衡且链表正确。
+     */
+    private boolean validateLeafDepthAndList()
+    {
+        // 第一步：通过深度优先遍历，收集所有叶子的深度，并确认它们一致。
+        List<Integer> leafDepths = new ArrayList<>();
+        collectLeafDepths(root, 0, leafDepths);
+
+        if (leafDepths.isEmpty())
+        {
+            logger.info("Validation failed: no leaves found");
+            return false;
+        }
+
+        int firstDepth = leafDepths.getFirst();
+        for (int depth : leafDepths)
+        {
+            if (depth != firstDepth)
+            {
+                logger.info("Validation failed: leaves are at different depths, depths=" + leafDepths);
+                return false;
+            }
+        }
+
+        // 第二步：从 firstLeaf 开始沿 next 链遍历，校验：
+        // - 每个叶子内部键有序
+        // - 相邻叶子之间键严格递增（前一个叶子的最大键 < 后一个叶子的最小键）
+        // - 链表长度等于树中实际叶子数量（防止遗漏或环路）
+        // - 最后一个叶子的 next 为 null
+        int actualLeafCount = leafDepths.size();
+        int listLeafCount = 0;
+
+        LeafNode<K, V> current = firstLeaf;
+        LeafNode<K, V> previous = null;
+
+        while (current != null)
+        {
+            listLeafCount++;
+
+            // 叶子内部键有序
+            if (!validateKeysOrder(current))
+            {
+                logger.info("Validation failed: leaf keys not ordered in leaf: " + current.keys);
+                return false;
+            }
+
+            // 叶子 keys 不能为空（非根叶子已被下界检查覆盖，但根叶子可能为空——仅当它是唯一节点时合法）
+            if (current.keys.isEmpty() && current != root)
+            {
+                logger.info("Validation failed: non-root leaf has empty keys");
+                return false;
+            }
+
+            // 相邻叶子键范围校验
+            if (previous != null)
+            {
+                if (previous.keys.isEmpty() || current.keys.isEmpty())
+                {
+                    // 空叶子只可能是根叶子，而根叶子不可能出现在链表中间（除非树只有根叶子）
+                    // 如果出现，说明链表结构异常
+                    if (!(previous == root || current == root))
+                    {
+                        logger.info("Validation failed: empty leaf encountered in middle of leaf list");
+                        return false;
+                    }
+                }
+                else
+                {
+                    K prevMax = previous.keys.getLast();
+                    K currMin = current.keys.getFirst();
+                    if (prevMax.compareTo(currMin) >= 0)
+                    {
+                        logger.info("Validation failed: leaf list order broken between leaves, prevMax=" + prevMax + ", currMin=" + currMin);
+                        return false;
+                    }
+                }
+            }
+
+            // 检测环路：如果链表长度超过实际叶子数，说明有环
+            if (listLeafCount > actualLeafCount)
+            {
+                logger.info("Validation failed: leaf list contains a cycle (list count exceeded actual leaf count)");
+                return false;
+            }
+
+            previous = current;
+            current = current.next;
+        }
+
+        // 链表长度必须等于实际叶子数量
+        if (listLeafCount != actualLeafCount)
+        {
+            logger.info("Validation failed: leaf list length (" + listLeafCount + ") != actual leaf count (" + actualLeafCount + ")");
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * 递归收集所有叶子的深度。
+     */
+    private void collectLeafDepths(Node<K> node, int depth, List<Integer> depths)
+    {
+        if (node == null)
+        {
+            return;
+        }
+        if (node.isLeaf())
+        {
+            depths.add(depth);
+        }
+        else
+        {
+            InternalNode<K> internal = (InternalNode<K>) node;
+            for (Node<K> child : internal.children)
+            {
+                collectLeafDepths(child, depth + 1, depths);
+            }
+        }
+    }
+
+    /**
+     * 校验 firstLeaf 确实是树中最左侧的叶子。
+     */
+    private boolean validateFirstLeaf()
+    {
+        Node<K> node = root;
+        while (!node.isLeaf())
+        {
+            InternalNode<K> internal = (InternalNode<K>) node;
+            if (internal.children.isEmpty())
+            {
+                logger.info("Validation failed: internal node has no children while navigating to first leaf");
+                return false;
+            }
+            node = internal.children.getFirst();
+        }
+        if (node != firstLeaf)
+        {
+            logger.info("Validation failed: firstLeaf does not match the leftmost leaf in the tree");
+            return false;
+        }
+        return true;
+    }
+
+//    public boolean validate()
+//    {
+//        logger.info("Validating ...");
+//        if (validate(root))
+//        {
+//            if (validateLeafs())
+//            {
+//                logger.info("Validation passed");
+//                return true;
+//            }
+//            else
+//            {
+//                return false;
+//            }
+//        }
+//        else
+//        {
+//            return false;
+//        }
+//    }
+//
+//    private boolean validate(Node<K> node)
+//    {
+//        if (node == null)
+//        {
+//            logger.info("Validation failed: null pointer found");
+//            return false;
+//        }
+//        else
+//        {
+//            if (node.isLeaf())
+//            {
+////                logger.info("node " + node.keys + " is leaf");
+//                LeafNode<K, V> leaf = (LeafNode<K, V>) node;
+//                if (leaf.keys.size() != leaf.values.size())
+//                {
+//                    logger.info("Validation failed: leaf.keys.size() != leaf.values.size()");
+//                    return false;
+//                }
+//                else
+//                {
+//                    if (leaf.keys.size() >= degree)
+//                    {
+//                        logger.info("Validation failed: leaf.keys.size() >= degree");
+//                        return false;
+//                    }
+//                    else if (leaf != root && leaf.keys.size() < Math.ceil((double) degree / 2) - 1)
+//                    {
+//                        logger.info("Validation failed: leaf.keys.size() < Math.ceil((double) degree / 2) - 1");
+//                        return false;
+//                    }
+//                    else
+//                    {
+//                        return validateKeysOrder(leaf);
+//                    }
+//                }
+//            }
+//            else
+//            {
+
+    /// /                logger.info("node " + node.keys + " is internal");
+//                InternalNode<K> internal = (InternalNode<K>) node;
+//                if (internal.keys.size() + 1 != internal.children.size())
+//                {
+//                    logger.info("Validation failed: internal.keys.size() + 1 != internal.children.size()");
+//                    return false;
+//                }
+//                else
+//                {
+//                    if (internal.keys.size() >= degree)
+//                    {
+//                        logger.info("Validation failed: internal.keys.size() >= degree");
+//                        return false;
+//                    }
+//                    else if (internal != root && (internal.keys.size() < Math.ceil((double) degree / 2) - 1))
+//                    {
+//                        logger.info("Validation failed: internal.keys.size() < Math.ceil((double) degree / 2) - 1");
+//                        logger.info("Detail: " + internal.keys);
+//                        return false;
+//                    }
+//                    else
+//                    {
+//                        if (validateKeysOrder(internal))
+//                        {
+//                            return validateChildren(internal);
+//                        }
+//                        else
+//                        {
+//                            return false;
+//                        }
+//                    }
+//                }
+//            }
+//        }
+//    }
+//
+//    private boolean validateChildren(InternalNode<K> internal)
+//    {
+//        for (int i = 0; i < internal.children.size(); i ++)
+//        {
+//            Node<K> child = internal.children.get(i);
+//            if (i == internal.children.size() - 1)
+//            {
+//                if (child.getMinKey().compareTo(internal.keys.get(i - 1)) < 0)
+//                {
+//                    logger.info("Validation failed: child.getMinKey().compareTo(internal.keys.get(i - 1)) < 0");
+//                    return false;
+//                }
+//                else
+//                {
+//                    if (!validate(child))
+//                    {
+//                        return validate(child);
+//                    }
+//                    else
+//                    {
+//                        // continue
+//                    }
+//                }
+//            }
+//            else
+//            {
+//                if (child.getMinKey().compareTo(internal.keys.get(i)) >= 0)
+//                {
+//                    logger.info("Validation failed: child.getMinKey().compareTo(internal.keys.get(i)) >= 0");
+//                    return false;
+//                }
+//                else
+//                {
+//                    if (!validate(child))
+//                    {
+//                        return false;
+//                    }
+//                    else
+//                    {
+//                        // continue
+//                    }
+//                }
+//            }
+//        }
+//        return true;
+//    }
+//
+//    private boolean validateKeysOrder(Node<K> node)
+//    {
+//        for (int i = 0; i < node.keys.size() - 1; i ++)
+//        {
+//            if (node != root && node.keys.get(i).compareTo(node.keys.get(i + 1)) >= 0)
+//            {
+//                logger.info("Validation failed: node.keys.get(i).compareTo(node.keys.get(i + 1)) >= 0");
+//                return false;
+//            }
+//        }
+//        return true;
+//    }
+//
+//
+//    private boolean validateLeafs()
+//    {
+//        LeafNode<K, V> leaf = firstLeaf;
+//        List<K> keys = null;
+//        while (leaf != null)
+//        {
+//            if (keys != null)
+//            {
+//                K leftKey = keys.get(keys.size() - 1);
+//                K rightKey = leaf.keys.get(leaf.keys.size() - 1);
+//                if (leftKey.compareTo(rightKey) >= 0)
+//                {
+//                    return false;
+//                }
+//            }
+//            keys = leaf.keys;
+//            leaf = leaf.next;
+//        }
+//        return true;
+//    }
+
 
     // Visualization ===================================================================================================
-
     public void printTree()
     {
         logger.info("Tree Structure: ");
@@ -751,7 +1106,7 @@ public class BPlusTree<K extends Comparable<? super K>, V>
         }
     }
 
-    public void printLeafs()
+    void printLeafs()
     {
         logger.info("Leafs: ");
         LeafNode<K, V> node = firstLeaf;
@@ -763,7 +1118,7 @@ public class BPlusTree<K extends Comparable<? super K>, V>
         }
     }
 
-    public void printLeafValues()
+    void printLeafValues()
     {
         logger.info("Values: ");
         LeafNode<K, V> leaf = firstLeaf;
@@ -775,7 +1130,7 @@ public class BPlusTree<K extends Comparable<? super K>, V>
         }
     }
 
-    public void printKeys(Node<K> node)
+    void printKeys(Node<K> node)
     {
         StringBuilder stringBuilder = new StringBuilder();
         stringBuilder.append("[");
