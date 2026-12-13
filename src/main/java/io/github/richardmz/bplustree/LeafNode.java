@@ -36,9 +36,9 @@ class LeafNode<K, V> extends Node<K>
     @Nullable
     K getMinKey()
     {
-        if (keys.size() > 0)
+        if (!keys.isEmpty())
         {
-            return keys.get(0);
+            return keys.getFirst();
         }
         else
         {

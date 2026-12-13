@@ -22,12 +22,18 @@ import java.util.*;
 public class BPlusTree<K extends Comparable<? super K>, V>
 {
     private final Logger logger = Logger.getInstance();
+
     private final int degree;
 
-    private final int minKeyArraySize;
+    /**
+     * The number of keys at least a nonroot node must have.
+     */
+    private final int minKeys;
 
     private final LeafNode<K, V> firstLeaf;
+
     Node<K> root;
+
 
     public BPlusTree(int degree) throws DegreeTooSmallException
     {
@@ -38,7 +44,7 @@ public class BPlusTree<K extends Comparable<? super K>, V>
         else
         {
             this.degree = degree;
-            this.minKeyArraySize = (degree % 2 == 0) ? (degree / 2 - 1) : ((degree + 1) / 2 - 1);
+            this.minKeys = (degree % 2 == 0) ? (degree / 2 - 1) : ((degree + 1) / 2 - 1);
             this.root = new LeafNode<>();
             this.firstLeaf = (LeafNode<K, V>) root;
         }
@@ -303,7 +309,7 @@ public class BPlusTree<K extends Comparable<? super K>, V>
 //                    logger.debug("internalNode.keys.size(): " + internalNode.keys.size());
 //                    logger.debug("child.keys: " + child.keys);
                     // need to adjust nodes
-                    if (child.keys.size() < minKeyArraySize)
+                    if (child.keys.size() < minKeys)
                     {
                         adjustNodes(internalNode, true, child, keyPos, childPos);
 //                        printTree();
@@ -324,7 +330,7 @@ public class BPlusTree<K extends Comparable<? super K>, V>
                 {
 //                    logger.debug("child.keys: " + child.keys);
                     // need to adjust nodes
-                    if (child.keys.size() < minKeyArraySize)
+                    if (child.keys.size() < minKeys)
                     {
                         adjustNodes(internalNode, false, child, keyPos, childPos);
 //                        printTree();
@@ -540,7 +546,7 @@ public class BPlusTree<K extends Comparable<? super K>, V>
 
     private boolean hasExtraKeys(Node<K> node)
     {
-        return node.keys.size() > minKeyArraySize;
+        return node.keys.size() > minKeys;
     }
 
 
@@ -623,7 +629,7 @@ public class BPlusTree<K extends Comparable<? super K>, V>
         }
 
         // 下界校验：非根叶子必须满足最小键数
-        if (leaf != root && leaf.keys.size() < minKeyArraySize)
+        if (leaf != root && leaf.keys.size() < minKeys)
         {
             logger.info("Validation failed: leaf.keys.size() < minKeyArraySize");
             return false;
@@ -657,7 +663,7 @@ public class BPlusTree<K extends Comparable<? super K>, V>
         }
 
         // 非根内部节点的下界
-        if (internal != root && internal.keys.size() < minKeyArraySize)
+        if (internal != root && internal.keys.size() < minKeys)
         {
             logger.info("Validation failed: internal.keys.size() < minKeyArraySize, detail: " + internal.keys);
             return false;

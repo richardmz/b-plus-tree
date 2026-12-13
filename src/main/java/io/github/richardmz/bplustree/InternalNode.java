@@ -34,6 +34,6 @@ class InternalNode<K> extends Node<K>
     @Nullable
     K getMinKey()
     {
-        return children.get(0).getMinKey();
+        return children.getFirst().getMinKey();
     }
 }

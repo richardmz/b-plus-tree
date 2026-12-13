@@ -15,15 +15,13 @@
  */
 package io.github.richardmz.bplustree;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Random;
 
 public class RandomDeleteTest
 {
     private static BPlusTree<Integer, String> bPlusTree;
 
-    public static void main(String[] args)
+    static void main(String[] args)
     {
         System.setErr(System.out);
         Logger logger = Logger.getInstance(Logger.Level.INFO);
