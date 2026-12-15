@@ -154,7 +154,7 @@ class BPlusTreeDiagnosticsTest
         List<Integer> leafKeyCounts = leafKeyCounts(tree);
         if (leafKeyCounts.isEmpty())
         {
-            logger.error("无法通过反射读取 root/children/keys，跳过占用率诊断");
+            logger.error("无法读取 root/children/keys，跳过占用率诊断");
         }
 
         logger.info("degree=4 升序插入 " + n + " 个键后的叶子键数: " + leafKeyCounts);

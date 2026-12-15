@@ -562,7 +562,7 @@ public class BPlusTree<K extends Comparable<? super K>, V>
      */
     public boolean validate()
     {
-        logger.info("Validating ...");
+//        logger.info("Validating ...");
         if (root == null)
         {
             logger.info("Validation failed: root is null");
@@ -587,7 +587,7 @@ public class BPlusTree<K extends Comparable<? super K>, V>
             return false;
         }
 
-        logger.info("Validation passed");
+//        logger.info("Validation passed");
         return true;
     }
 
