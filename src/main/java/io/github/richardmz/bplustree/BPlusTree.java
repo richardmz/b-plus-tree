@@ -35,6 +35,11 @@ public class BPlusTree<K extends Comparable<? super K>, V>
     Node<K> root;
 
 
+    /**
+     * Constructs an empty B+ tree with the degree set.
+     * @param degree the degree value to be set.
+     * @throws DegreeTooSmallException if degree value less than 3.
+     */
     public BPlusTree(int degree) throws DegreeTooSmallException
     {
         if (degree < 3)
@@ -53,6 +58,13 @@ public class BPlusTree<K extends Comparable<? super K>, V>
 
     // Insertion =======================================================================================================
 
+    /**
+     * Insert the key with the corresponding value to the tree,
+     * then do some adjustments if needed.
+     * @param key the key to be inserted.
+     * @param value the value to be inserted.
+     * @throws KeyConflictException if the key already in the tree.
+     */
     public void insert(K key, V value) throws KeyConflictException
     {
 //        logger.debug("Inserting " + key);
@@ -175,6 +187,10 @@ public class BPlusTree<K extends Comparable<? super K>, V>
 
     // Search ==========================================================================================================
 
+    /**
+     * Search the leaf containing the key and return the corresponding value.
+     * @param key the key to be searched for.
+     */
     @Nullable
     public V search(K key)
     {
@@ -221,6 +237,12 @@ public class BPlusTree<K extends Comparable<? super K>, V>
         }
     }
 
+    /**
+     * Query a list of values by range.
+     * @param lowerKey the lower key (inclusive) used to query the values.
+     * @param upperKey the upper key (inclusive) used to query the values.
+     * @return
+     */
     public List<V> rangeQuery(K lowerKey, K upperKey)
     {
 //        logger.debug("Querying from: " + lowerKey + " to " + upperKey);
@@ -250,6 +272,11 @@ public class BPlusTree<K extends Comparable<? super K>, V>
 
     // Deletion ========================================================================================================
 
+    /**
+     * Search the leaf containing the key and delete the corresponding value,
+     * then do some adjustments if needed.
+     * @param key the key to be searched for.
+     */
     public void delete(K key)
     {
 //        logger.debug("Deleting: " + key);
@@ -547,6 +574,73 @@ public class BPlusTree<K extends Comparable<? super K>, V>
     private boolean hasExtraKeys(Node<K> node)
     {
         return node.keys.size() > minKeys;
+    }
+
+
+    // Update ==========================================================================================================
+
+    /**
+     * Search the leaf containing the key and update the corresponding value.
+     * @param key the key to be searched for.
+     * @param value the new value used to update.
+     * @return the result whether the key is found and the value is updated.
+     */
+    public boolean update(K key, V value)
+    {
+        LeafNode<K, V> leaf = searchLeaf(root, key);
+        int pos = Collections.binarySearch(leaf.keys, key);
+        if (pos >= 0) // found
+        {
+            leaf.values.set(pos, value);
+            return true;
+        }
+        else // not found
+        {
+            return false;
+        }
+    }
+
+    private LeafNode<K, V> searchLeaf(Node<K> node, K key)
+    {
+        if (node.isLeaf())
+        {
+            return (LeafNode<K, V>) node;
+        }
+        else // is internal
+        {
+            InternalNode<K> internalNode = (InternalNode<K>) node;
+            int keyPos = Collections.binarySearch(internalNode.keys, key);
+            int childPos;
+            // found
+            if (keyPos >= 0)
+            {
+                childPos = keyPos + 1; // when is found in internal, childPos = keyPos + 1
+            }
+            else
+            {
+                childPos = -(keyPos + 1);
+            }
+            return searchLeaf(internalNode.children.get(childPos), key);
+        }
+    }
+
+
+    // Other ===========================================================================================================
+
+    /**
+     * Get the level of the tree.
+     * @return the level of the tree.
+     */
+    public int getLevel()
+    {
+        int level = 1;
+        Node<K> node = root;
+        while (!node.isLeaf())
+        {
+            level++;
+            node = ((InternalNode<K>) node).children.getFirst();
+        }
+        return level;
     }
 
 
