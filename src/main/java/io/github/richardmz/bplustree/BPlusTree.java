@@ -63,7 +63,7 @@ public class BPlusTree<K extends Comparable<? super K>, V>
      * then do some adjustments if needed.
      * @param key the key to be inserted.
      * @param value the value to be inserted.
-     * @throws KeyConflictException if the key already in the tree.
+     * @throws KeyConflictException if the key is already in the tree.
      */
     public void insert(K key, V value) throws KeyConflictException
     {
@@ -273,8 +273,9 @@ public class BPlusTree<K extends Comparable<? super K>, V>
     // Deletion ========================================================================================================
 
     /**
-     * Search the leaf containing the key and delete the corresponding value,
-     * then do some adjustments if needed.
+     * Search the leaf containing the key and delete the key with
+     * the corresponding value, then do some adjustments if needed.
+     * If the leaf is not found, nothing changed.
      * @param key the key to be searched for.
      */
     public void delete(K key)
