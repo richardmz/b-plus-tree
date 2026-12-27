@@ -36,9 +36,10 @@ public class BPlusTree<K extends Comparable<? super K>, V>
 
 
     /**
-     * Constructs an empty B+ tree with the degree set.
-     * @param degree the degree value to be set.
-     * @throws DegreeTooSmallException if degree value less than 3.
+     * Constructs an empty B+ tree with the specified degree.
+     *
+     * @param degree the order (degree) of the B+ tree; must be at least 3.
+     * @throws DegreeTooSmallException if {@code degree} is less than 3.
      */
     public BPlusTree(int degree) throws DegreeTooSmallException
     {
@@ -59,11 +60,13 @@ public class BPlusTree<K extends Comparable<? super K>, V>
     // Insertion =======================================================================================================
 
     /**
-     * Insert the key with the corresponding value to the tree,
-     * then do some adjustments if needed.
-     * @param key the key to be inserted.
-     * @param value the value to be inserted.
-     * @throws KeyConflictException if the key is already in the tree.
+     * Inserts the specified key-value pair into the tree.
+     * If the key already exists, a {@code KeyConflictException} is thrown.
+     * After insertion, the tree may be rebalanced (e.g., node splits) to maintain its properties.
+     *
+     * @param key the key to insert.
+     * @param value the value associated with the key.
+     * @throws KeyConflictException if the key is already present in the tree.
      */
     public void insert(K key, V value) throws KeyConflictException
     {
@@ -188,8 +191,11 @@ public class BPlusTree<K extends Comparable<? super K>, V>
     // Search ==========================================================================================================
 
     /**
-     * Search the leaf containing the key and return the corresponding value.
-     * @param key the key to be searched for.
+     * Searches for the specified key and returns its associated value,
+     * or {@code null} if the key is not found.
+     *
+     * @param key the key to search for.
+     * @return the value associated with the key, or {@code null} if the key is not present.
      */
     @Nullable
     public V search(K key)
@@ -238,10 +244,12 @@ public class BPlusTree<K extends Comparable<? super K>, V>
     }
 
     /**
-     * Query a list of values by range.
-     * @param lowerKey the lower key (inclusive) used to query the values.
-     * @param upperKey the upper key (inclusive) used to query the values.
-     * @return
+     * Returns all values associated with keys in the range {@code [lowerKey, upperKey]}.
+     * Both bounds are inclusive.
+     *
+     * @param lowerKey the lower bound of the key range (inclusive).
+     * @param upperKey the upper bound of the key range (inclusive).
+     * @return a list of values whose corresponding keys fall within the specified range.
      */
     public List<V> rangeQuery(K lowerKey, K upperKey)
     {
@@ -273,10 +281,11 @@ public class BPlusTree<K extends Comparable<? super K>, V>
     // Deletion ========================================================================================================
 
     /**
-     * Search the leaf containing the key and delete the key with
-     * the corresponding value, then do some adjustments if needed.
-     * If the leaf is not found, nothing changed.
-     * @param key the key to be searched for.
+     * Deletes the specified key and its associated value from the tree.
+     * If the key is not found, the tree remains unchanged.
+     * After deletion, the tree may be rebalanced to maintain its properties.
+     *
+     * @param key the key to delete.
      */
     public void delete(K key)
     {
@@ -581,10 +590,12 @@ public class BPlusTree<K extends Comparable<? super K>, V>
     // Update ==========================================================================================================
 
     /**
-     * Search the leaf containing the key and update the corresponding value.
-     * @param key the key to be searched for.
-     * @param value the new value used to update.
-     * @return the result whether the key is found and the value is updated.
+     * Updates the value associated with the specified key.
+     *
+     * @param key the key whose value is to be updated.
+     * @param value the new value to associate with the key.
+     * @return {@code true} if the key was found and its value was updated;
+     *         {@code false} if the key is not present in the tree.
      */
     public boolean update(K key, V value)
     {
@@ -629,8 +640,10 @@ public class BPlusTree<K extends Comparable<? super K>, V>
     // Other ===========================================================================================================
 
     /**
-     * Get the level of the tree.
-     * @return the level of the tree.
+     * Returns the number of levels in the tree.
+     * An empty tree has a level of 1.
+     *
+     * @return the height (number of levels) of the tree.
      */
     public int getLevel()
     {
@@ -1182,6 +1195,7 @@ public class BPlusTree<K extends Comparable<? super K>, V>
 
 
     // Visualization ===================================================================================================
+
     public void printTree()
     {
         logger.info("Tree Structure: ");
